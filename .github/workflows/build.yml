@@ -56,7 +56,7 @@ on:
         type: boolean
         default: true
       enable_droidspaces:
-        description: 'Droidspaces 依赖（SYSVIPC + IPC_NS/PID_NS/USER_NS 等命名空间）；关掉会编出跑不了容器的内核'
+        description: 'Droidspaces 依赖（SYSVIPC + IPC_NS/PID_NS/USER_NS 等命名空间 + macvlan + NAT66）；关掉会编出跑不了容器的内核'
         required: true
         type: boolean
         default: true
@@ -116,7 +116,7 @@ jobs:
           # 不必把补丁内容算进键里（算进去的话每改一个补丁就丢一次缓存）。
           echo "ccache_key=xun-${CLANG_VER}-${UPSTREAM_COMMIT}" >> "$GITHUB_OUTPUT"
           echo "上游内核: $UPSTREAM_BRANCH @ $UPSTREAM_COMMIT"
-          echo "ReSukiSU: $KSU_COMMIT"
+          echo "BakaSU: $KSU_COMMIT"
           echo "特性: ${{ inputs.features }}   打包: ${{ inputs.package_ak3 }}"
           echo "开关: droidspaces=${{ inputs.enable_droidspaces }}  daed=${{ inputs.enable_daed }}"
 
@@ -246,7 +246,7 @@ jobs:
           restore-keys: |
             ${{ steps.ver.outputs.ccache_key }}-
 
-      - name: 拉上游内核树 + ReSukiSU
+      - name: 拉上游内核树 + BakaSU
         run: bash scripts/fetch.sh
 
       - name: 叠补丁
@@ -353,9 +353,9 @@ jobs:
             else
               echo "  bpf_loop 已随 daed 开关关闭 ✅"
             fi
-            strings -a "$IMG" | grep -oE 'ReSukiSU-[A-Za-z0-9._%-]+' | sort -u | sed 's/^/  KSU 串: /'
-            strings -a "$IMG" | grep -q 'ReSukiSU-5.15-XUN-' || { echo "::error::Image 里没有 KSU 版本串"; exit 1; }
-            echo "  ReSukiSU ✅"
+            strings -a "$IMG" | grep -oE 'BakaSU-[A-Za-z0-9._%-]+' | sort -u | sed 's/^/  KSU 串: /'
+            strings -a "$IMG" | grep -q 'BakaSU-5.15-XUN-' || { echo "::error::Image 里没有 KSU 版本串"; exit 1; }
+            echo "  BakaSU ✅"
           else
             echo "=== 基线构建（未叠特性），跳过特性校验 ==="
           fi
@@ -415,19 +415,19 @@ jobs:
           [ -n "$VER_ACTUAL" ] || { echo "::error::抽不到版本串，拒绝发布"; exit 1; }
           TAG="${{ steps.ver.outputs.tag }}"
           cat > release_body.md <<EOF
-          ### 📱 红米平板 SE (XUN) ReSukiSU 内核 | 构建信息
+          ### 📱 红米平板 SE (XUN) BakaSU 内核 | 构建信息
 
           * 内核版本号：${VER_ACTUAL}
           * 编译时间：$(TZ=Asia/Shanghai date '+%Y-%m-%d %H:%M') (CST)
           * 机型：红米平板 SE (Redmi Pad SE / xun / SM6225)，A/B 槽，仅替换 boot 分区
           * 上游基线：lineage-23.0 @ ${{ steps.ver.outputs.upstream_commit }}
           * 运行环境：LineageOS 23.0 (Android 16)，厂商模块来自小米 OS2.0.205.0.VMUMIXM
-          * KSU 分支：ReSukiSU（${{ steps.ver.outputs.ksu_commit }}）
-          * SUSFS 支持：${{ inputs.features }}
-          * Droidspaces 容器支持（SYSVIPC / 命名空间 / kABI）：${{ inputs.enable_droidspaces }}
+          * KSU 分支：BakaSU（原 ReSukiSU，${{ steps.ver.outputs.ksu_commit }}）
+          * SUSFS 支持：${{ inputs.features }}（SUSFS 版本：v2.4.0）
+          * Droidspaces 容器支持（SYSVIPC / 命名空间 / macvlan / IPv6 NAT66 / kABI）：${{ inputs.enable_droidspaces }}
           * daed 依赖（bpf_loop 回填 + BPF 回调 CFI + BTF/IKHEADERS）：${{ inputs.enable_daed }}
           * CRC 闸门：与原厂 469 个模块的 __crc_* 逐项比对，不符数为 0 才发
-          * ReSukiSU 管理器下载：[ReSukiSU_CI](https://github.com/cctv18/ReSukiSU_CI/releases)
+          * BakaSU 管理器下载：[BakaSU](https://github.com/Baka-SU/BakaSU/releases)
 
           #### ※※※ 刷写内核有风险，可能导致无法开机、WiFi/指纹异常等。刷写前务必备份 boot 分区（TWRP 或 Android 工具箱）。刷入后如遇问题请回刷原 boot.img。※※※
           EOF

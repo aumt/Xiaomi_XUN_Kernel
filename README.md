@@ -3,8 +3,8 @@
 红米平板 SE（Redmi Pad SE，代号 **xun**，SM6225 / 骁龙 680）的自编译内核，
 产出可直刷的 **AnyKernel3** 卡刷包，内含：
 
-- **Droidspaces** 容器化支持（SYSVIPC / IPC_NS / PID_NS / USER_NS / DEVTMPFS，含 kABI 处理）
-- **ReSukiSU**（最新）+ **SUSFS**
+- **Droidspaces** 容器化支持（SYSVIPC / IPC_NS / PID_NS / USER_NS / DEVTMPFS / macvlan / IPv6 NAT66，含 kABI 处理）
+- **BakaSU**（原 ReSukiSU）+ **SUSFS v2.4.0**
 - **bpf_loop** 回填（`BPF_FUNC_loop`，daed 等依赖）
 - 配套内核修复：BPF 回调的 **CFI `__nocfi`**、`bpf_sk_assign` 放行 **SO_REUSEPORT**
 
@@ -55,7 +55,7 @@ LineageOS 的设备树用 `TARGET_NO_KERNEL_OVERRIDE := true`，**不自编内�
 | 用途 | 仓库 | 分支 / 提交 |
 |---|---|---|
 | 内核树 | `Xiaomi-Redmi-Pad-SE-Resources/android_kernel_xiaomi_sm6225` | `lineage-23.0` @ `676f5fa0e5617e95d5c5d10ac605206536376845` |
-| ReSukiSU | `ReSukiSU/ReSukiSU` | `3a2745f78ab68e61c02a0681463021952083ec8c` |
+| BakaSU（原 ReSukiSU） | `Baka-SU/BakaSU` | `4ccbfff022d30158990098e915066f10dc273534`（35351） |
 | 配置基准 | 设备 `/proc/config.gz`（= 小米 stock 配置） | 归一为 `configs/xun-stock.config` |
 
 `lineage-23.0` 是 ACK `android13-5.15` 派生，**5.15.194**，其上由社区导入了
@@ -75,17 +75,17 @@ AOSP 构建链，但设备实际跑的是**小米用自己配置编的内核**�
 ## 3. 目录
 
 ```
-UPSTREAM                版本参数的单一口径（上游提交 / ReSukiSU 提交）
+UPSTREAM                版本参数的单一口径（上游提交 / BakaSU 提交）
 configs/
   xun-stock.config      设备 /proc/config.gz（构建基准，勿改）
-  xun-features.config   特性叠加片段（Droidspaces / ReSukiSU / SUSFS）
+  xun-features.config   特性叠加片段（Droidspaces / BakaSU / SUSFS v2.4.0）
   xun-built.config      干净 194 树上对 stock 配置做 olddefconfig 的结果（配置可行性对照）
   xun-stock-crc.tsv     ★ 原厂 469 个模块的 (符号, CRC) 基线，3414 条
   xun-stock-module-exports.txt
                         ★ 原厂模块彼此导出的符号集合（判「真缺口」用）
 patches/                特性改动（按序号叠加到上游树）
 scripts/
-  fetch.sh              克隆上游内核树与 ReSukiSU 到 kernel/
+  fetch.sh              克隆上游内核树与 BakaSU 到 kernel/
   apply.sh              在 kernel/ 上叠补丁（幂等）
   build.sh              配置 + 硬闸 A/B/C + CRC/真缺口闸门 + make Image
   crc_check.py          CRC 闸门；--dump 可从厂商 .ko 重新生成基线
@@ -108,7 +108,7 @@ out/                    构建产物（不入库）
 ### 本地
 
 ```bash
-bash scripts/fetch.sh          # 克隆 kernel/ 与 KernelSU/（浅克隆）
+bash scripts/fetch.sh          # 克隆 kernel/ 与 KernelSU/（BakaSU，全量克隆）
 bash scripts/apply.sh          # 叠 patches/
 CLANG_DIR=/path/to/clang-r450784d bash scripts/build.sh
 bash scripts/package-ak3.sh    # 出 AnyKernel3-XUN-*.zip
@@ -167,9 +167,9 @@ AnyKernel3 会自己判断当前槽位（A/B），只换 `boot` 里的内核，*
 
 ### 用了什么
 
-- **ReSukiSU 管理器**：[ReSukiSU_CI](https://github.com/cctv18/ReSukiSU_CI/releases)
+- **BakaSU 管理器**：[BakaSU Releases](https://github.com/Baka-SU/BakaSU/releases)（原 ReSukiSU 已改名 BakaSU）
 - **Droidspaces**：SYSVIPC / POSIX_MQUEUE / IPC_NS / PID_NS / USER_NS / DEVTMPFS /
-  TMPFS_XATTR / NETFILTER_XT_* / IP_SET。`sysvsem` / `sysvshm` 搬进了
+  TMPFS_XATTR / NETFILTER_XT_* / IP_SET / MACVLAN / IP6_NF_NAT / IP6_NF_TARGET_MASQUERADE（macvlan + NAT66）。`sysvsem` / `sysvshm` 搬进了
   `ANDROID_KABI_USE(6..8)` 里，不破坏 `task_struct` 布局（CRC 不符数为 0 即证）。
 - **daed**：需要 `BPF_FUNC_loop`（5.15 上原本没有，已回填），以及 BPF 回调的
   CFI 修复 —— JITed 子程序不在 CFI 表里，内核 C 代码间接调用它会触发 CFI abort，
@@ -180,11 +180,11 @@ AnyKernel3 会自己判断当前槽位（A/B），只换 `boot` 里的内核，*
 ## 6. 致谢
 
 - [Xiaomi-Redmi-Pad-SE-Resources](https://github.com/Xiaomi-Redmi-Pad-SE-Resources) —— 上游内核树
-- [ReSukiSU](https://github.com/ReSukiSU/ReSukiSU) —— 内核级 root
-- [SUSFS](https://gitlab.com/simonpunk/susfs4ksu) —— root 隐藏
+- [BakaSU](https://github.com/Baka-SU/BakaSU)（原 ReSukiSU）—— 内核级 root
+- [SUSFS](https://gitlab.com/simonpunk/susfs4ksu) —— root 隐藏（v2.4.0，提交 `c5bef918`）
 - [osm0sis/AnyKernel3](https://github.com/osm0sis/AnyKernel3) —— 卡刷包框架
 - [Droidspaces](https://github.com/ravindu644/Droidspaces-OSS) —— 容器化支持
-- [cctv18](https://github.com/cctv18) —— ReSukiSU 管理器构建与若干补丁思路
+- [cctv18](https://github.com/cctv18) —— 原 ReSukiSU 管理器构建与若干补丁思路
 
 ---
 

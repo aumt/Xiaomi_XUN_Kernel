@@ -1,5 +1,5 @@
 #!/bin/bash
-# 克隆上游内核树 + ReSukiSU 到 kernel/（幂等）
+# 克隆上游内核树 + BakaSU 到 kernel/（幂等）
 # 版本参数从 UPSTREAM 文件读，环境变量可覆盖。
 set -euo pipefail
 P="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -13,8 +13,8 @@ UPSTREAM_REPO="${UPSTREAM_REPO:-https://github.com/Xiaomi-Redmi-Pad-SE-Resources
 UPSTREAM_BRANCH="${UPSTREAM_BRANCH:-lineage-23.0}"
 UPSTREAM_COMMIT="${UPSTREAM_COMMIT:-676f5fa0e5617e95d5c5d10ac605206536376845}"
 
-KSU_REPO="${KSU_REPO:-https://github.com/ReSukiSU/ReSukiSU.git}"
-KSU_COMMIT="${KSU_COMMIT:-3a2745f78ab68e61c02a0681463021952083ec8c}"
+KSU_REPO="${KSU_REPO:-https://github.com/Baka-SU/BakaSU.git}"
+KSU_COMMIT="${KSU_COMMIT:-4ccbfff022d30158990098e915066f10dc273534}"
 
 echo "== 上游内核树 =="
 # 浅克隆：我们要的只是 UPSTREAM_COMMIT 这一个状态，全量历史在 CI 上纯属浪费。
@@ -35,7 +35,7 @@ echo "  HEAD = $HEAD"
   exit 1
 }
 
-echo "== ReSukiSU =="
+echo "== BakaSU =="
 if [ ! -d "$K/KernelSU/.git" ]; then
   rm -rf "$K/KernelSU"
   # ★ 必须全量克隆（不能 --depth=1）：KernelSU/kernel/Kbuild 用
@@ -49,6 +49,6 @@ REV=$(git -C "$K/KernelSU" rev-list --count HEAD)
 echo "  rev-count = $REV  (KSU 版本号 = 30000+该值+700)"
 # 浅克隆的兜底断言：真被浅克隆了上面那个数会掉到个位数，而版本串照编不误。
 [ "$REV" -gt 1000 ] || {
-  echo "::error::ReSukiSU rev-count=$REV 太小，几乎肯定是浅克隆 —— KSU 版本号会算错"
+  echo "::error::BakaSU rev-count=$REV 太小，几乎肯定是浅克隆 —— KSU 版本号会算错"
   exit 1
 }

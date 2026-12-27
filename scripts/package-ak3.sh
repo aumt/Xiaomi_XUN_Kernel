@@ -77,7 +77,7 @@ VER_ACTUAL=$(strings -a ./Image | grep -oE '5\.15\.[0-9]+(-[A-Za-z0-9._+-]+)?' |
 [ -n "$VER_ACTUAL" ] || { echo "::error::从 Image 抽不到版本串，拒绝用占位名打包"; exit 1; }
 echo "  Image 实际版本串: $VER_ACTUAL"
 
-TAG="${AK3_TAG:-ReSukiSU}"
+TAG="${AK3_TAG:-BakaSU}"
 AK3_NAME="AnyKernel3-XUN-$VER_ACTUAL-$TAG.zip"
 rm -f "../$AK3_NAME"
 zip -r9 "../$AK3_NAME" ./* -x '*.git*' >/dev/null

@@ -2,7 +2,7 @@
 
 本仓库（`Xiaomi_XUN_Kernel`）自身以 **GPL-3.0** 发布，全文见 [LICENSE](LICENSE)。
 
-仓库里只存**补丁、脚本、配置基线**：上游内核树与 ReSukiSU 都不入库，由 `scripts/fetch.sh`
+仓库里只存**补丁、脚本、配置基线**：上游内核树与 BakaSU 都不入库，由 `scripts/fetch.sh`
 在构建时按 `UPSTREAM` 记录的提交现拉（`.gitignore` 里 `/kernel/`）；刷机包也只在 Release
 发布（`*.zip` 同样被忽略）。所以下面分**仓库内**、**构建时引进来的**、**打进刷机包的**三部分写。
 
@@ -36,10 +36,10 @@
 | 部分 | 许可 |
 |---|---|
 | 新增的 `fs/susfs.c`、`include/linux/susfs.h`、`include/linux/susfs_def.h` 三份文件（SUSFS） | **GPL-3.0** |
-| 其余 25 处对既有内核文件的改动（`fs/*`、`kernel/*`、`security/selinux/*`、`drivers/*` 等；含新增符号链接 `drivers/kernelsu`） | **GPL-2.0-only**（`drivers/kernelsu` 指向 ReSukiSU 内核部分，GPL-2.0，见 2.2） |
+| 其余 30 处对既有内核文件的改动（`fs/*`、`kernel/*`、`scripts/*`、`security/selinux/*`、`drivers/*` 等；含新增符号链接 `drivers/kernelsu`） | **GPL-2.0-only**（`drivers/kernelsu` 指向 BakaSU 内核部分，GPL-2.0，见 2.2） |
 
 SUSFS 来自 [simonpunk/susfs4ksu](https://gitlab.com/simonpunk/susfs4ksu)（默认分支 `master`，
-仓库根 `LICENSE` 为 GPLv3 全文），对应版本 `SUSFS_VERSION "v2.2.0"`。
+仓库根 `LICENSE` 为 GPLv3 全文），对应版本 `SUSFS_VERSION "v2.4.0"`（分支 `gki-android13-5.15`，提交 `c5bef918`）。
 上游**没有在源文件内逐文件声明许可**，本仓库按 GPL-3.0-only 标注，并把**来源、版本、
 「本树作过改动」**写进了这三份文件的头部。
 
@@ -71,9 +71,9 @@ CRC 与「真缺口」两道闸门能在**没有厂商 `.ko` 的 CI 里**跑，
 - 许可：树根 `COPYING` 为 `GPL-2.0 WITH Linux-syscall-note`；个别文件另有自身声明，
   见树内 `LICENSES/`（含 `exceptions/Linux-syscall-note`）。
 
-### 2.2 ReSukiSU —— 编进内核的是 GPL-2.0 那部分
+### 2.2 BakaSU（原 ReSukiSU）—— 编进内核的是 GPL-2.0 那部分
 
-- `https://github.com/ReSukiSU/ReSukiSU.git` @ `3a2745f78ab68e61c02a0681463021952083ec8c`
+- `https://github.com/Baka-SU/BakaSU.git` @ `4ccbfff022d30158990098e915066f10dc273534`（原 `ReSukiSU/ReSukiSU` 已改名 BakaSU）
 - 根 `LICENSE` = **GPL-3.0**；`KernelSU/kernel/LICENSE` = **GPL-2.0**。
   实际参与编译的是 `KernelSU/kernel/`，即 **GPL-2.0** 那部分。
 
@@ -91,7 +91,7 @@ CRC 与「真缺口」两道闸门能在**没有厂商 `.ko` 的 CI 里**跑，
 
 **1）本项目的产物**
 
-- `Image`：由 **上游内核树 + 本仓库 `patches/` + ReSukiSU** 编译得到，是内核的二进制。
+- `Image`：由 **上游内核树 + 本仓库 `patches/` + BakaSU** 编译得到，是内核的二进制。
   分发它适用内核的 **GPL-2.0**（含本仓库补丁的改动）；其中 SUSFS 三份文件为 **GPL-3.0**
   （见 1.3 的不兼容提示）。对应源码可完整重建：上游提交见 `UPSTREAM`，
   改动见 `patches/`，命令见 README 第 4 节。

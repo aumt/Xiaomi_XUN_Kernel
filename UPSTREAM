@@ -6,7 +6,9 @@ UPSTREAM_REPO=https://github.com/Xiaomi-Redmi-Pad-SE-Resources/android_kernel_xi
 UPSTREAM_BRANCH=lineage-23.0
 UPSTREAM_COMMIT=676f5fa0e5617e95d5c5d10ac605206536376845
 
-# ReSukiSU：KernelSU/kernel/Kbuild 用 `git rev-list --count HEAD` 当版本号，
+# BakaSU（原 ReSukiSU）：KernelSU/kernel/Kbuild 用 `git rev-list --count HEAD` 当版本号，
 # 所以只能全量克隆；改这个提交号会同时改变内核里内嵌的 KSU 版本串。
-KSU_REPO=https://github.com/ReSukiSU/ReSukiSU.git
-KSU_COMMIT=3a2745f78ab68e61c02a0681463021952083ec8c
+# 4ccbfff0 = v1.0.0 之后 main 上的版本（30000+4651+700 = 35351），
+# 与 SUSFS v2.4.0 配套。
+KSU_REPO=https://github.com/Baka-SU/BakaSU.git
+KSU_COMMIT=4ccbfff022d30158990098e915066f10dc273534

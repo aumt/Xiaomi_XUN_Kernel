@@ -55,7 +55,7 @@ LineageOS 的设备树用 `TARGET_NO_KERNEL_OVERRIDE := true`，**不自编内�
 | 用途 | 仓库 | 分支 / 提交 |
 |---|---|---|
 | 内核树 | `Xiaomi-Redmi-Pad-SE-Resources/android_kernel_xiaomi_sm6225` | `lineage-23.0` @ `676f5fa0e5617e95d5c5d10ac605206536376845` |
-| BakaSU（原 ReSukiSU） | `Baka-SU/BakaSU` | `4ccbfff022d30158990098e915066f10dc273534`（35351） |
+| BakaSU（原 ReSukiSU） | `Baka-SU/BakaSU` | `main`（默认每次构建拉最新；可用 `bakasu_ref` 输入 / `KSU_REF` 钉住） |
 | 配置基准 | 设备 `/proc/config.gz`（= 小米 stock 配置） | 归一为 `configs/xun-stock.config` |
 
 `lineage-23.0` 是 ACK `android13-5.15` 派生，**5.15.194**，其上由社区导入了
@@ -108,7 +108,7 @@ out/                    构建产物（不入库）
 ### 本地
 
 ```bash
-bash scripts/fetch.sh          # 克隆 kernel/ 与 KernelSU/（BakaSU，全量克隆）
+bash scripts/fetch.sh          # 克隆 kernel/ 与 KernelSU/（BakaSU 默认拉 main 最新；KSU_REF=xxx 可钉版本）
 bash scripts/apply.sh          # 叠 patches/
 CLANG_DIR=/path/to/clang-r450784d bash scripts/build.sh
 bash scripts/package-ak3.sh    # 出 AnyKernel3-XUN-*.zip
@@ -125,6 +125,7 @@ Actions → **Build XUN Kernel (Redmi Pad SE)** → Run workflow。
 
 | 输入 | 默认 | 说明 |
 |---|---|---|
+| `bakasu_ref` | 空 | BakaSU 源码版本（分支/tag/提交号）；**留空 = 每次构建拉取上游 `main` 最新** |
 | `package_ak3` | true | 打包 AnyKernel3；关掉就只出 `Image` |
 | `features` | true | 关掉 = 只编基线。**排查「刷了不开机是不是特性的锅」时用它**：基线能开机、特性版不能，问题就在特性里 |
 | `enable_droidspaces` | true | Droidspaces 依赖（SYSVIPC + IPC_NS / PID_NS / USER_NS 等命名空间）；关掉会编出跑不了容器的内核 |

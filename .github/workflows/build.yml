@@ -45,6 +45,11 @@ env:
 on:
   workflow_dispatch:
     inputs:
+      bakasu_ref:
+        description: 'BakaSU 源码版本：留空=每次构建拉取上游 main 最新；想钉住可填分支/tag/提交号'
+        required: false
+        type: string
+        default: ''
       package_ak3:
         description: '打包 AnyKernel3 刷机包（不打包就只出 Image）'
         required: true
@@ -110,13 +115,13 @@ jobs:
           . ./UPSTREAM
           echo "upstream_branch=$UPSTREAM_BRANCH" >> "$GITHUB_OUTPUT"
           echo "upstream_commit=$UPSTREAM_COMMIT" >> "$GITHUB_OUTPUT"
-          echo "ksu_commit=$KSU_COMMIT" >> "$GITHUB_OUTPUT"
           echo "tag=XUN-build-$(TZ=Asia/Shanghai date +%y%m%d%H%M)" >> "$GITHUB_OUTPUT"
           # ccache 的键只需要固定「工具链 + 上游树」；源码变了 ccache 自己会失效重算，
           # 不必把补丁内容算进键里（算进去的话每改一个补丁就丢一次缓存）。
           echo "ccache_key=xun-${CLANG_VER}-${UPSTREAM_COMMIT}" >> "$GITHUB_OUTPUT"
           echo "上游内核: $UPSTREAM_BRANCH @ $UPSTREAM_COMMIT"
-          echo "BakaSU: $KSU_COMMIT"
+          echo "BakaSU repo: $KSU_REPO"
+          echo "BakaSU ref: ${{ inputs.bakasu_ref }}（留空=UPSTREAM 的 $KSU_REF，即上游最新）"
           echo "特性: ${{ inputs.features }}   打包: ${{ inputs.package_ak3 }}"
           echo "开关: droidspaces=${{ inputs.enable_droidspaces }}  daed=${{ inputs.enable_daed }}"
 
@@ -247,6 +252,9 @@ jobs:
             ${{ steps.ver.outputs.ccache_key }}-
 
       - name: 拉上游内核树 + BakaSU
+        id: ksu
+        env:
+          BAKASU_REF: ${{ inputs.bakasu_ref }}
         run: bash scripts/fetch.sh
 
       - name: 叠补丁
@@ -422,7 +430,7 @@ jobs:
           * 机型：红米平板 SE (Redmi Pad SE / xun / SM6225)，A/B 槽，仅替换 boot 分区
           * 上游基线：lineage-23.0 @ ${{ steps.ver.outputs.upstream_commit }}
           * 运行环境：LineageOS 23.0 (Android 16)，厂商模块来自小米 OS2.0.205.0.VMUMIXM
-          * KSU 分支：BakaSU（原 ReSukiSU，${{ steps.ver.outputs.ksu_commit }}）
+          * KSU 分支：BakaSU（原 ReSukiSU，${{ steps.ksu.outputs.ksu_commit }}）
           * SUSFS 支持：${{ inputs.features }}（SUSFS 版本：v2.4.0）
           * Droidspaces 容器支持（SYSVIPC / 命名空间 / macvlan / IPv6 NAT66 / kABI）：${{ inputs.enable_droidspaces }}
           * daed 依赖（bpf_loop 回填 + BPF 回调 CFI + BTF/IKHEADERS）：${{ inputs.enable_daed }}

@@ -7,8 +7,8 @@ UPSTREAM_BRANCH=lineage-23.0
 UPSTREAM_COMMIT=676f5fa0e5617e95d5c5d10ac605206536376845
 
 # BakaSU（原 ReSukiSU）：KernelSU/kernel/Kbuild 用 `git rev-list --count HEAD` 当版本号，
-# 所以只能全量克隆；改这个提交号会同时改变内核里内嵌的 KSU 版本串。
-# 4ccbfff0 = v1.0.0 之后 main 上的版本（30000+4651+700 = 35351），
-# 与 SUSFS v2.4.0 配套。
+# 所以只能全量克隆；KSU_REF 默认跟随上游 main 最新（每次构建都重新 fetch），
+# 要钉死版本时可改成 tag / 分支 / 提交号，CI 也可用 bakasu_ref 输入覆盖。
+# （2026-12-27 验证过与 SUSFS v2.4.0 配套的是 main 上的 4ccbfff0，versionCode 35351）
 KSU_REPO=https://github.com/Baka-SU/BakaSU.git
-KSU_COMMIT=4ccbfff022d30158990098e915066f10dc273534
+KSU_REF=main

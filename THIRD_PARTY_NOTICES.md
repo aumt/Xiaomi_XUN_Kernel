@@ -73,7 +73,7 @@ CRC 与「真缺口」两道闸门能在**没有厂商 `.ko` 的 CI 里**跑，
 
 ### 2.2 BakaSU（原 ReSukiSU）—— 编进内核的是 GPL-2.0 那部分
 
-- `https://github.com/Baka-SU/BakaSU.git` @ `4ccbfff022d30158990098e915066f10dc273534`（原 `ReSukiSU/ReSukiSU` 已改名 BakaSU）
+- `https://github.com/Baka-SU/BakaSU.git` @ `main`（原 `ReSukiSU/ReSukiSU` 已改名 BakaSU；默认每次构建拉取上游最新，可用 `KSU_REF` / CI `bakasu_ref` 钉版本；2026-12-27 实测为 `4ccbfff022d30158990098e915066f10dc273534` / 35351）
 - 根 `LICENSE` = **GPL-3.0**；`KernelSU/kernel/LICENSE` = **GPL-2.0**。
   实际参与编译的是 `KernelSU/kernel/`，即 **GPL-2.0** 那部分。
 
